@@ -2,14 +2,20 @@
   <div class="profile-menu">
     <button
       class="profile-button"
+      :class="{ compact }"
+      :title="compact ? currentUser.name : undefined"
+      :aria-label="compact ? currentUser.name : undefined"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
       </div>
-      <span class="profile-name">{{ currentUser.name }}</span>
+      <span v-if="!compact" class="profile-name">{{ currentUser.name }}</span>
       <svg
+        v-if="!compact"
         class="chevron"
         :class="{ 'chevron-open': isDropdownOpen }"
         width="16"
@@ -78,6 +84,9 @@ import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 
+// compact: avatar-only button for the collapsed sidebar rail
+defineProps({ compact: { type: Boolean, default: false } })
+
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
 
@@ -121,6 +130,7 @@ const handleLogout = () => {
 }
 
 .profile-button {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -138,11 +148,21 @@ const handleLogout = () => {
   border-color: #cbd5e1;
 }
 
+.profile-button.compact {
+  justify-content: center;
+  padding: 0.5rem 0;
+}
+
+.profile-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: var(--accent);
   color: white;
   display: flex;
   align-items: center;
@@ -153,6 +173,8 @@ const handleLogout = () => {
 }
 
 .profile-name {
+  flex: 1;
+  text-align: left;
   font-size: 0.875rem;
   font-weight: 500;
   color: #0f172a;
@@ -169,13 +191,13 @@ const handleLogout = () => {
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
   min-width: 280px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   z-index: 1000;
   overflow: hidden;
 }
@@ -192,7 +214,7 @@ const handleLogout = () => {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: var(--accent);
   color: white;
   display: flex;
   align-items: center;
@@ -268,8 +290,9 @@ const handleLogout = () => {
 }
 
 .task-badge {
+  color: #fff;
   margin-left: auto;
-  background: #2563eb;
+  background: var(--accent-strong);
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
