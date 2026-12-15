@@ -37,3 +37,10 @@ purchase_orders = load_json_file('purchase_orders.json')
 
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
+
+# Restocking catalog: unit cost and on-hand stock for items that appear in the demand forecast.
+# Most forecast SKUs are not in inventory.json, so this supplies the figures restocking needs.
+restocking_catalog = load_json_file('restocking_catalog.json')
+
+# Orders submitted from the Restocking tab. Held in memory only, so they reset on restart.
+submitted_orders = []

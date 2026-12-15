@@ -74,6 +74,40 @@
           </table>
         </div>
       </div>
+
+      <div class="card submitted-card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedOrders') }} ({{ submittedOrders.length }})</h3>
+        </div>
+        <div v-if="submittedError" class="error">{{ submittedError }}</div>
+        <div v-else-if="submittedOrders.length === 0" class="submitted-empty">{{ t('orders.submittedEmpty') }}</div>
+        <div v-else class="table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>{{ t('orders.submittedTable.orderId') }}</th>
+                <th>{{ t('orders.submittedTable.submitted') }}</th>
+                <th>{{ t('orders.submittedTable.items') }}</th>
+                <th>{{ t('orders.submittedTable.total') }}</th>
+                <th>{{ t('orders.submittedTable.status') }}</th>
+                <th>{{ t('orders.submittedTable.leadTime') }}</th>
+                <th>{{ t('orders.submittedTable.expectedDelivery') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="so in submittedOrders" :key="so.id">
+                <td><strong>{{ so.id }}</strong></td>
+                <td>{{ formatDate(so.submitted_at) }}</td>
+                <td>{{ summarizeItems(so.items) }}</td>
+                <td><strong>{{ formatCurrency(so.total_cost, currentCurrency) }}</strong></td>
+                <td><span class="badge info">{{ so.status }}</span></td>
+                <td>{{ t('orders.days', { count: so.lead_time_days }) }}</td>
+                <td>{{ formatDate(so.expected_delivery) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -83,6 +117,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +130,25 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const submittedOrders = ref([])
+    const submittedError = ref(null)
+
+    // Submitted restocking orders are independent of the filters
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedError.value = null
+        submittedOrders.value = await api.getSubmittedOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submittedLoadError')
+        console.error('Submitted orders error:', err)
+      }
+    }
+
+    const summarizeItems = (items) => {
+      const list = items || []
+      const first = list.slice(0, 2).map(i => `${i.name} x${i.quantity}`).join(', ')
+      return list.length > 2 ? `${first} +${list.length - 2}` : first
+    }
 
     // Use shared filters
     const {
@@ -144,6 +198,7 @@ export default {
     }
 
     const formatDate = (dateString) => {
+      if (!dateString || isNaN(new Date(dateString).getTime())) return '-'
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
       return new Date(dateString).toLocaleDateString(locale, {
@@ -153,7 +208,10 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
@@ -164,6 +222,11 @@ export default {
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      currentCurrency,
+      formatCurrency,
+      submittedOrders,
+      submittedError,
+      summarizeItems,
       translateProductName,
       translateCustomerName
     }
@@ -172,6 +235,16 @@ export default {
 </script>
 
 <style scoped>
+.submitted-card {
+  margin-top: 1.5rem;
+}
+
+.submitted-empty {
+  padding: 1.5rem;
+  color: #64748b;
+  text-align: center;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
@@ -210,7 +283,7 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--accent);
   font-weight: 500;
   list-style: none;
   user-select: none;
@@ -234,7 +307,7 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--accent-strong);
   text-decoration: underline;
 }
 

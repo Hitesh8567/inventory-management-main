@@ -6,8 +6,44 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で不足数の多い順に補充購入を計画します',
+    budget: '予算',
+    selectedTotal: '選択合計',
+    remaining: '残予算',
+    leadTime: 'リードタイム',
+    days: '{count}日',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      name: '名称',
+      trend: '傾向',
+      onHand: '在庫数',
+      forecast: '予測需要',
+      shortfall: '不足数',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計'
+    },
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    empty: '予算が少なすぎて補充できる品目がありません。予算を増やしてください。',
+    loadError: '推奨の読み込みに失敗しました',
+    orderError: '発注に失敗しました',
+    orderPlaced: '発注が完了しました',
+    orderId: '注文ID',
+    expectedDelivery: '納品予定日',
+    viewOrders: '注文で確認'
   },
 
   // Dashboard
@@ -103,6 +139,19 @@ export default {
 
   // Orders
   orders: {
+    submittedOrders: '送信済み注文',
+    submittedEmpty: '送信済みの補充注文はまだありません。',
+    submittedLoadError: '送信済み注文の読み込みに失敗しました',
+    submittedTable: {
+      orderId: '注文ID',
+      submitted: '送信日',
+      items: '品目',
+      total: '合計',
+      status: 'ステータス',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日'
+    },
+    days: '{count}日',
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
